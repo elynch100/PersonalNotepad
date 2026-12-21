@@ -1,7 +1,100 @@
-﻿@page "/"
+@page "/"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Owner")]
+@attribute [ExcludeFromInteractiveRouting]
+@using PersonalNotepad.Data
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Database
+@inject NavigationManager Navigation
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Personal Notepad</PageTitle>
+<main class="notebook">
+    <header>
+        <strong class="brand">Personal Notepad</strong>
+        <form method="post" action="Account/Logout">
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="Account/Login" />
+            <button>Sign out</button>
+        </form>
+    </header>
+    <h1>New entry</h1>
+    <form method="post" @formname="entry" @onsubmit="Save" data-enhance="false" id="entry">
+        <AntiforgeryToken />
+        <fieldset>
+            <legend>Choose a category</legend>
+            @foreach (var category in Enum.GetValues<Category>())
+            {
+                <label>
+                    <input type="radio" name="Kind" value="@category" checked="@(Kind == category.ToString())" required />
+                    <span>@category</span>
+                </label>
+            }
+        </fieldset>
+        <label>Details
+            <textarea name="Details" maxlength="2000" required rows="4" placeholder="What would you like to remember?">@Details</textarea>
+        </label>
+        <label>Date and time
+            <input id="local-time" type="datetime-local" required />
+        </label>
+        <input type="hidden" name="Instant" value="@Instant" />
+        @if (error is not null)
+        {
+            <p role="alert">@error</p>
+        }
+        <button class="primary">Save entry</button>
+    </form>
+    <h2>Recent entries</h2>
+    @if (entries.Count == 0)
+    {
+        <p>Your latest entries will appear here.</p>
+    }
+    @foreach (var entry in entries)
+    {
+        <article>
+            <header>
+                <strong>@entry.Category</strong>
+                <time datetime="@entry.RecordedAt.ToString("O")">@entry.RecordedAt.ToString("MMM d, yyyy HH:mm 'UTC'")</time>
+            </header>
+            <p>@entry.Details</p>
+        </article>
+    }
+    <a href="Account/Manage/ChangePassword">Change password</a>
+</main>
 
-<h1>Hello, world!</h1>
+@code {
+    [SupplyParameterFromForm] private string? Kind { get; set; }
+    [SupplyParameterFromForm] private string? Details { get; set; }
+    [SupplyParameterFromForm] private string? Instant { get; set; }
+    private string? error;
+    private List<Entry> entries = [];
 
-Welcome to your new app.
+    protected override async Task OnInitializedAsync()
+    {
+        entries = await Database.Entries.AsNoTracking().OrderByDescending(e => e.RecordedAt)
+            .ThenByDescending(e => e.Id).Take(30).ToListAsync();
+    }
+
+    private async Task Save()
+    {
+        if (!Enum.TryParse<Category>(Kind, out var category) || !Enum.IsDefined(category)
+            || string.IsNullOrWhiteSpace(Details) || Details.Length > 2000
+            || !DateTimeOffset.TryParse(Instant, out var timestamp))
+        {
+            error = "Choose a category, enter details and check the date and time.";
+            return;
+        }
+
+        Database.Entries.Add(new Entry
+        {
+            Category = category, Details = Details.Trim(), RecordedAt = timestamp.ToUniversalTime()
+        });
+        try
+        {
+            await Database.SaveChangesAsync();
+            Navigation.NavigateTo("/", forceLoad: true);
+        }
+        catch (DbUpdateException)
+        {
+            error = "Could not save this entry. Please try again.";
+        }
+    }
+}

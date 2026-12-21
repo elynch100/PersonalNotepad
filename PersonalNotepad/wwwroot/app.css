@@ -36,3 +36,63 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+* { box-sizing: border-box; }
+body {
+    margin: 0 auto;
+    max-width: 46rem;
+    padding: 1.5rem 1rem 4rem;
+    background: #f6f7f1;
+    color: #183b34;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+a, button { color: #116759; }
+button, input, textarea { font: inherit; }
+button { background: transparent; border: 0; cursor: pointer; min-height: 44px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.brand { letter-spacing: .05em; color: #187566; }
+h1, h2 { font-family: Georgia, serif; font-weight: normal; }
+h1 { font-size: 2.4rem; margin: 1.5rem 0 1rem; }
+h2 { margin-top: 2rem; }
+.login, #entry, article {
+    border: 1px solid #d7e3db;
+    border-radius: 1.2rem;
+    padding: clamp(1rem, 4vw, 1.6rem);
+    background: white;
+    margin-bottom: 1rem;
+}
+.login { max-width: 25rem; margin: 10vh auto; }
+main label, legend { display: block; font-weight: 600; }
+main form > label { margin: 1rem 0; }
+main input:not([type=checkbox],[type=radio]), textarea {
+    width: 100%;
+    min-width: 0;
+    display: block;
+    margin-top: .4rem;
+    font-weight: normal;
+    padding: .75rem;
+    border-radius: .65rem;
+    border: 1px solid #abbfb6;
+    color: inherit;
+    background: #fcfdfa;
+}
+textarea { resize: vertical; }
+.primary, fieldset span {
+    display: block;
+    text-align: center;
+    padding: .85rem .25rem;
+    border-radius: .75rem;
+    font-weight: 600;
+}
+.primary, fieldset input:checked + span { background: #146658; color: white; }
+.primary { width: 100%; }
+fieldset { border: none; margin: 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(2, 1fr); }
+legend { margin-bottom: .5rem; }
+fieldset span { background: #e9f2eb; cursor: pointer; }
+fieldset input { position: absolute; opacity: 0; width: 1px; }
+fieldset input:focus-visible + span { outline: 3px solid #bc710a; }
+article p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
+time { color: #516c63; font-size: .85rem; }
+[role=alert], .validation-errors { color: #9b2a20; }
+@media (min-width: 620px) {
+    fieldset { grid-template-columns: repeat(4, 1fr); }
+}

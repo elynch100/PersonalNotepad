@@ -6,3 +6,6 @@
 /PersonalNotepad/obj
 /PersonalNotepad/appsettings.Development.json
 /PersonalNotepad/appsettings.json
+
+/PersonalNotepad/bin/
+.env
